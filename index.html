@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tobless - Conteúdos Criativos</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              yellow: '#DBC048',
+              bronze: '#967958',
+              rust: '#C04D23',
+              teal: '#69B6B2',
+              dark: '#0A0A0A',
+              light: '#F5F5F5',
+              pink: '#F08080',
+            }
+          },
+          animation: {
+            marquee: 'marquee 25s linear infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React & Babel for Browser execution -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; }
+    .text-stroke-white {
+      -webkit-text-stroke: 1px white;
+      color: transparent;
+    }
+    .text-stroke {
+        -webkit-text-stroke: 1px black;
+    }
+    /* Hide scrollbar for cleaner look */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #DBC048; }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- Icons (Replaced Lucide imports with SVG Components) ---
+    const IconWrapper = ({ children, size = 24, className = "", ...props }) => (
+      <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        width={size} 
+        height={size} 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className={className} 
+        {...props}
+      >
+        {children}
+      </svg>
+    );
+
+    const Menu = (props) => <IconWrapper {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></IconWrapper>;
+    const X = (props) => <IconWrapper {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconWrapper>;
+    const Play = (props) => <IconWrapper {...props}><polygon points="6 3 20 12 6 21 6 3"/></IconWrapper>;
+    const ArrowRight = (props) => <IconWrapper {...props}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></IconWrapper>;
+    const Instagram = (props) => <IconWrapper {...props}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></IconWrapper>;
+    const Linkedin = (props) => <IconWrapper {...props}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></IconWrapper>;
+    const Mail = (props) => <IconWrapper {...props}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></IconWrapper>;
+    const MapPin = (props) => <IconWrapper {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></IconWrapper>;
+    const Eye = (props) => <IconWrapper {...props}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></IconWrapper>;
+    const Activity = (props) => <IconWrapper {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></IconWrapper>;
+    const Zap = (props) => <IconWrapper {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></IconWrapper>;
+    const Globe = (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></IconWrapper>;
+    const Award = (props) => <IconWrapper {...props}><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></IconWrapper>;
+    const Hexagon = (props) => <IconWrapper {...props}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></IconWrapper>;
+
+    // --- Components ---
+
+    /**
+     * Header Component
+     */
+    const Header = () => {
+      const [scrolled, setScrolled] = useState(false);
+      const [menuOpen, setMenuOpen] = useState(false);
+
+      useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 50);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      const navLinks = [
+        { name: 'Serviços', href: '#servicos' },
+        { name: 'Projetos', href: '#projetos' },
+        { name: 'Clientes', href: '#clientes' },
+        { name: 'Contato', href: '#contato' },
+      ];
+
+      return (
+        <header className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-black/95 backdrop-blur-sm py-3 shadow-lg' : 'bg-transparent py-6'}`}>
+          <div className="container mx-auto px-6 flex justify-between items-center">
+            {/* CSS Logo */}
+            <a href="#" className="relative z-50 flex items-center gap-1 group">
+              <div className="w-8 h-8 bg-brand-yellow rounded-br-xl rounded-tl-xl flex items-center justify-center">
+                <span className="font-display font-bold text-black text-xl">T</span>
+              </div>
+              <span className="font-display font-bold text-white text-2xl tracking-tighter italic group-hover:text-brand-yellow transition-colors">
+                TOBLESS
+              </span>
+            </a>
+
+            {/* Desktop Nav */}
+            <nav className="hidden md:flex gap-8 items-center">
+              {navLinks.map((link) => (
+                <a 
+                  key={link.name} 
+                  href={link.href} 
+                  className="text-white/90 hover:text-brand-yellow uppercase tracking-widest text-sm font-bold transition-colors font-display"
+                >
+                  {link.name}
+                </a>
+              ))}
+              <a href="#contato" className="bg-white text-black px-6 py-2 skew-x-[-10deg] hover:bg-brand-yellow transition-colors group">
+                <span className="block skew-x-[10deg] font-bold uppercase text-xs tracking-widest">Orçamento</span>
+              </a>
+            </nav>
+
+            {/* Mobile Menu Toggle */}
+            <button className="md:hidden text-white z-50" onClick={() => setMenuOpen(!menuOpen)}>
+              {menuOpen ? <X size={28} /> : <Menu size={28} />}
+            </button>
+          </div>
+
+          {/* Mobile Nav */}
+          {menuOpen && (
+            <div className="fixed inset-0 bg-black/95 z-40 flex flex-col items-center justify-center gap-8">
+              {navLinks.map((link) => (
+                <a 
+                  key={link.name} 
+                  href={link.href} 
+                  className="text-white text-3xl font-display font-bold uppercase tracking-wider hover:text-brand-yellow transition-colors"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.name}
+                </a>
+              ))}
+            </div>
+          )}
+        </header>
+      );
+    };
+
+    /**
+     * Hero Component
+     */
+    const Hero = () => {
+      return (
+        <section className="relative h-[95vh] min-h-[700px] flex flex-col justify-between overflow-hidden bg-brand-dark pb-0">
+          {/* Background Image */}
+          <div className="absolute inset-0 z-0">
+            <img 
+              src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=2070&auto=format&fit=crop" 
+              alt="Background" 
+              className="w-full h-full object-cover opacity-40 grayscale"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
+          </div>
+
+          {/* Main Content */}
+          <div className="container mx-auto px-6 relative z-10 pt-32 flex-grow flex flex-col justify-center">
+            <div className="max-w-5xl">
+              <h1 className="text-6xl md:text-8xl lg:text-9xl font-display font-bold text-brand-yellow uppercase italic leading-[0.85] mb-8 tracking-tighter">
+                LOREM<br />
+                IPSUM<br />
+                DOLOR
+              </h1>
+            </div>
+          </div>
+
+          {/* YELLOW VIDEO FRAME */}
+          <div className="relative z-20 w-full flex justify-end pointer-events-none mt-auto">
+            <div className="w-[90%] md:w-[60%] lg:w-[45%] h-40 md:h-64 bg-brand-yellow rounded-tl-[3rem] md:rounded-tl-[5rem] overflow-hidden relative shadow-2xl pointer-events-auto group cursor-pointer">
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="group-hover:scale-110 transition-transform">
+                        <Play className="text-black fill-black" size={80} />
+                    </div>
+                </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /**
+     * Lorem Ipsum Text Section
+     */
+    const LoremSection = () => {
+      return (
+        <section className="bg-white py-16 md:py-24">
+          <div className="container mx-auto px-6 max-w-4xl">
+            <h2 className="text-3xl md:text-4xl font-sans italic text-black mb-8 leading-tight">
+              LOREM IPSUM DOLOR SIT AMET, <span className="underline decoration-brand-rust decoration-2">CONSECTETUER ADIPISCING</span>
+            </h2>
+            <div className="text-black font-sans leading-relaxed space-y-4">
+              <p>
+                <span className="font-bold">elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.</span> Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.
+              </p>
+              <p className="font-bold">
+                Lorem ipsum dolor sit amet, cons ectetuer
+              </p>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /**
+     * Services Component - Prata da Casa
+     */
+    const Services = () => {
+      const services = [
+        {
+          title: 'vídeo',
+          image: 'https://images.unsplash.com/photo-1579632652768-6cb9dcf85912?q=80&w=1000&auto=format&fit=crop',
+        },
+        {
+          title: 'design',
+          image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1000&auto=format&fit=crop',
+        },
+        {
+          title: 'mídias sociais',
+          image: 'https://images.unsplash.com/photo-1634942537034-2531766767d1?q=80&w=1000&auto=format&fit=crop',
+        }
+      ];
+
+      return (
+        <section id="servicos" className="bg-brand-bronze py-16 md:py-24 relative overflow-hidden">
+          {/* Play button section */}
+          <div className="container mx-auto px-6 mb-8 flex justify-center">
+            <div className="group cursor-pointer">
+              <Play className="text-white fill-white hover:scale-110 transition-transform" size={64} />
+            </div>
+          </div>
+
+          <div className="container mx-auto px-6 relative z-10">
+            {/* Title */}
+            <div className="mb-12">
+              <h2 className="text-4xl md:text-6xl font-sans italic text-white mb-4 leading-tight">
+                PRATA<br />
+                <span className="text-5xl md:text-7xl">DA____CASA</span>
+              </h2>
+              <div className="w-full max-w-3xl bg-[#E8D5C4] rounded-tr-[4rem] p-8 md:p-12">
+                <div className="grid md:grid-cols-3 gap-4">
+                  {services.map((service, idx) => (
+                    <div key={idx} className="relative aspect-[3/4] bg-brand-rust overflow-hidden group cursor-pointer">
+                      <img
+                        src={service.image}
+                        alt={service.title}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 mix-blend-multiply"
+                      />
+                      <div className="absolute inset-0 bg-brand-rust/40"></div>
+                      <div className="absolute bottom-4 left-4 right-4">
+                        <h3 className="text-2xl md:text-3xl font-sans font-bold text-white lowercase">
+                          {service.title}
+                        </h3>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Quote */}
+            <div className="max-w-3xl mt-12">
+              <p className="text-2xl md:text-3xl font-sans italic text-white/90 leading-relaxed">
+                "LOREM IPSUM DOLOR SIT AMET, CONSECTETUER ADIPISCING"
+              </p>
+            </div>
+          </div>
+
+          {/* Logo in corner */}
+          <div className="absolute bottom-8 right-8">
+            <div className="bg-black px-6 py-3 rounded-lg">
+              <span className="font-display font-bold text-white text-xl tracking-wider">TOBLESS</span>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /**
+     * Portfolio Grid - Últimos Jobs
+     */
+    const Portfolio = () => {
+      const portfolioItems = [
+        { src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=800&auto=format&fit=crop', title: 'Lorem ipsum dolor sit' },
+        { src: 'https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=800&auto=format&fit=crop', title: 'Lorem ipsum dolor sit' },
+        { src: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=800&auto=format&fit=crop', title: 'Lorem ipsum dolor sit' },
+        { src: 'https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&auto=format&fit=crop', title: 'Lorem ipsum dolor sit' },
+        { src: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=800&auto=format&fit=crop', title: 'Lorem ipsum dolor sit' },
+        { src: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=800&auto=format&fit=crop', title: 'Lorem ipsum dolor sit' },
+      ];
+
+      return (
+        <section id="projetos" className="bg-brand-teal py-16 md:py-24 relative overflow-hidden">
+          <div className="container mx-auto px-6">
+            {/* Title */}
+            <div className="mb-12">
+              <h2 className="text-4xl md:text-5xl font-sans italic text-black leading-tight">
+                ÚLTIMOS<br />
+                <span className="text-5xl md:text-6xl font-bold">JOBS</span>
+              </h2>
+            </div>
+
+            {/* Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
+              {portfolioItems.map((item, index) => (
+                <div key={index} className="group relative aspect-square overflow-hidden cursor-pointer bg-gray-800">
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <p className="text-white font-sans text-sm md:text-base text-center px-4 font-bold">
+                      {item.title}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Button */}
+            <div className="flex justify-start">
+              <button className="bg-black text-white px-8 py-4 font-sans text-sm hover:bg-gray-800 transition-colors">
+                clique aqui e confira<br />
+                nosso portfólio
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /**
+     * Clients Section
+     */
+    const Clients = () => {
+      const clients = [
+        { name: 'IOT', logo: 'https://via.placeholder.com/150x60/cccccc/000000?text=IOT' },
+        { name: 'Prontocordis', logo: 'https://via.placeholder.com/150x60/cccccc/ff0000?text=PRONTOCORDIS' },
+        { name: 'Level 7 Imóveis', logo: 'https://via.placeholder.com/150x60/cccccc/000000?text=LEVEL+7' },
+        { name: 'IOT', logo: 'https://via.placeholder.com/150x60/cccccc/000000?text=IOT' },
+      ];
+
+      return (
+        <section id="clientes" className="py-16 md:py-20 bg-[#F5F5F5]">
+          <div className="container mx-auto px-6">
+            <h2 className="text-center text-black font-sans italic text-3xl md:text-4xl mb-12">
+              CLIENTES
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 items-center justify-items-center max-w-4xl mx-auto">
+              {clients.map((client, i) => (
+                <div key={i} className="grayscale hover:grayscale-0 transition-all duration-300 cursor-pointer">
+                  <img src={client.logo} alt={client.name} className="h-12 md:h-16 w-auto object-contain" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    /**
+     * Contact Section
+     */
+    const Contact = () => {
+      return (
+        <section id="contato" className="bg-[#E8E8E8] py-16 md:py-24 relative">
+          <div className="container mx-auto px-6 max-w-3xl">
+            {/* Form */}
+            <div className="bg-white p-8 md:p-12 relative">
+              <form className="space-y-6">
+                <div>
+                  <input
+                    type="text"
+                    placeholder="○ Lorem ipsum"
+                    className="w-full bg-transparent border-b-2 border-black p-3 focus:outline-none focus:border-brand-rust transition-colors font-sans"
+                  />
+                </div>
+                <div>
+                  <input
+                    type="email"
+                    placeholder="○"
+                    className="w-full bg-transparent border-b-2 border-black p-3 focus:outline-none focus:border-brand-rust transition-colors font-sans"
+                  />
+                </div>
+                <div>
+                  <textarea
+                    rows={4}
+                    className="w-full bg-transparent border-b-2 border-black p-3 focus:outline-none focus:border-brand-rust transition-colors resize-none font-sans"
+                  ></textarea>
+                </div>
+                <div className="flex justify-end">
+                  <button className="bg-black text-white px-8 py-3 font-sans hover:bg-gray-800 transition-colors">
+                    ENVIAR
+                  </button>
+                </div>
+              </form>
+
+              {/* Logo */}
+              <div className="absolute bottom-8 right-8">
+                <div className="bg-black px-4 py-2">
+                  <span className="font-display font-bold text-white text-lg tracking-wider">TOBLESS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    const Footer = () => {
+      return (
+        <footer className="bg-[#E8E8E8] text-black py-4 text-center">
+          <div className="container mx-auto px-6">
+            <p className="text-sm font-sans">© {new Date().getFullYear()} Tobless. Todos os direitos reservados.</p>
+          </div>
+        </footer>
+      );
+    };
+
+    const App = () => {
+      return (
+        <div className="bg-white min-h-screen font-sans selection:bg-brand-yellow selection:text-black">
+          <Header />
+          <main>
+            <Hero />
+            <LoremSection />
+            <Services />
+            <Portfolio />
+            <Clients />
+            <Contact />
+          </main>
+          <Footer />
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
